@@ -1,136 +1,111 @@
-/**
- * BigDecimalMathÀàÖĞµÄ·½·¨³ıÁË½×³ËÆäËûËùÓĞ·½·¨¶¼±ØĞëÓĞÉè¶¨µÄ¾«¶Èºó²ÅÄÜ¼ÆËã£¬
- * ËùÒÔ²»Ê¹ÓÃ¾²Ì¬º¯Êı£¬±ØĞëÒªÏÈ³õÊ¼»¯Ò»¸ö¶ÔÏó²¢ÉèÖÃ¾«¶È£¬È»ºóÔÙµ÷ÓÃ·½·¨
- * 
- * ËùÓĞµÄÌáÊ¾ĞÅÏ¢Ó¦ÔÚÎÄ±¾¿òÖĞÏÔÊ¾£¬´ıÓÅ»¯..................................................................................................................................................................
- */
-
 import java.math.BigDecimal;
 import java.math.BigInteger;
 
 public class BigDecimalMath{
-    private final int accuracy; //¾«¶È£¬¼ÆËãµ½Ğ¡Êıµãºó¼¸Î»£¬¿¼ÂÇµ½½á¹ûËÄÉáÎåÈëÒª±ÈÉè¶¨¾«¶È¸ß2Î»
-    private final BigDecimal accuracyNum; //=10^-accuracy£¬¸ù¾İ¾«¶ÈÉèÖÃµÄÊıÖµ£¬µ±¼¶ÊıµÄÏîĞ¡ÓÚ¸ÃÖµËµÃ÷´ïµ½Éè¶¨¾«¶È£¬ÍË³öµü´ú
+    private final int accuracy;
+    private final BigDecimal accuracyNum;
 
-    private final BigDecimal _105_095; //ÓÃÓÚ¶ÔÊı¼ÆËãµÄ»ù×¼Öµ£¬1.05/0.95µÄ¾«È·ÊıÖµ
-    private final BigDecimal log_105_095; //ÓÃÓÚ¶ÔÊı¼ÆËãµÄ»ù×¼Öµ£¬ln(1.05/0.95)µÄ¾«È·ÊıÖµ£¬ÔÚºóÃæ¼ò³Æln(1.1)
-    private BigDecimal log10; //ÓÃÓÚ¶ÔÊı¼ÆËãµÄ»ù×¼Öµ£¬log10ÊÇÒª¸ù¾İ¾«¶ÈÊµÊ±¼ÆËãµÄ£¬Ö±½Ó¼ÆËãËÙ¶È½ÏÂı£¬²ğ·Ö³É½ÏĞ¡µÄÊıÀÛ¼Ó
-    private final BigDecimal atan05; //ÓÃÓÚ·´Èı½Çº¯Êı¼ÆËãµÄ»ù×¼Öµ£¬arctan(0.5)µÄ¾«È·ÊıÖµ
-    private final BigDecimal PI2; //PI/2µÄÖµ
+    private final BigDecimal _105_095;
+    private final BigDecimal log_105_095;
+    private BigDecimal log10;
+    private final BigDecimal atan05;
+    private final BigDecimal PI2;
 
-    //Ô²ÖÜÂÊPIµÄÖµ£¬Ó¦ÔÚÉèÖÃ¾«¶ÈºóÊµÊ±¼ÆËã£¬´Ë´¦ÔİÊ±Ê¹ÓÃ¸Ã¹Ì¶¨Öµ£¬¾«È·µ½Ğ¡Êıµãºó100Î»
     private final static BigDecimal PI = new BigDecimal("3.1415926535897932384626433832795028841971693993751058209749445923078164062862089986280348253421170679");
-
-    //×ÔÈ»³£ÊıeµÄÖµ£¬Ó¦ÔÚÉèÖÃ¾«¶ÈºóÊµÊ±¼ÆËã£¬´Ë´¦ÔİÊ±Ê¹ÓÃ¸Ã¹Ì¶¨Öµ£¬¾«È·µ½Ğ¡Êıµãºó100Î»
     private final static BigDecimal E = new BigDecimal("2.7182818284590452353602874713526624977572470936999595749669676277240766303535475945713821785251664274");
 
-    BigDecimalMath(int ac){ //¹¹Ôìº¯Êı£¬³õÊ¼»¯¼ÆËã¹ı³ÌÊ¹ÓÃµÄ»ù×¼Öµ
-        accuracy = ac + 2; //¼ÆËãÊ±µÄ¾«¶ÈÒª±ÈÉèÖÃ¾«¶È¸ß2Î»
+    BigDecimalMath(int ac){
+        accuracy = ac + 2;
+        accuracyNum = BigDecimal.ONE.divide(BigDecimal.TEN.pow(accuracy));
+        _105_095 = new BigDecimal("1.05").divide(new BigDecimal("0.95"),accuracy,BigDecimal.ROUND_HALF_EVEN);
+        log_105_095 = log_095_105(_105_095);
+        atan05 = atan(new BigDecimal("0.5"));
+        PI2 = PI.divide(new BigDecimal("2"),accuracy,BigDecimal.ROUND_HALF_EVEN);
 
-        accuracyNum = BigDecimal.ONE.divide(BigDecimal.TEN.pow(accuracy)); // =1/10^-accuracy
-        _105_095 = new BigDecimal("1.05").divide(new BigDecimal("0.95"),accuracy,BigDecimal.ROUND_HALF_EVEN); //¼ÆËã1.05/0.95µÄ¾«È·ÊıÖµ
-        log_105_095 = log_095_105(_105_095); //¼ÆËãln(1.05/0.95)µÄ¾«È·ÊıÖµ£¬log_095_105()º¯ÊıµÄ²ÎÊıÔÚ½Ó½ü1Ê±ÊÕÁ²½Ï¿ì£¬Ô¶Àë1µÄÊı²»ÒªÊ¹ÓÃ¸Ãº¯Êı
-        atan05 = atan(new BigDecimal("0.5")); //ÓÃÓÚ·´Èı½Çº¯Êı¼ÆËãµÄ»ù×¼Öµ£¬¿ÉÒÔÖØÔØÒ»¸ö¸ü¾«È·µÄº¯Êı£¬ÏŞÖÆÎªprivateÀàĞÍ£¬Ö»ÓÃÓÚ³õÊ¼»¯£¬´ıÓÅ»¯........................................................
-        PI2 = PI.divide(new BigDecimal("2"),accuracy,BigDecimal.ROUND_HALF_EVEN); //PI/2£¬¾­³£ÓÃ
-
-        //ÕÒµ½ºÏÊÊµÄÒ»×éÊı£¬¾¡Á¿½Ó½ü1£¬Ïà³Ë½á¹ûµÈÓÚ10£¬²»Òª³öÏÖÎŞÏŞĞ¡Êı£¬ÓÃÀ´¼ÆËã»ù×¼Öµln10£¬´ıÓÅ»¯.............................................................................................................
         log10 = new BigDecimal("0");
         for(int i=0;i<10;i++){
             log10 = log10.add(log_095_105(new BigDecimal("1.25")));
         }
         log10 = log10.add(log_095_105(new BigDecimal("1.073741824")));
-
-        //³õÊ¼»¯PIµÄ¾«È·ÊıÖµ..................................................................................................................................................................................
-        //³õÊ¼»¯EµÄ¾«È·ÊıÖµ...................................................................................................................................................................................
     }
 
-    // ¼ÆËã·´ÓàÇĞº¯Êı£¬¼ÆËãÆ÷ÖĞÓÃ²»µ½
-    // public BigDecimal acot(BigDecimal x){
-    //     return PI2.subtract(atan(x)).setScale(accuracy,BigDecimal.ROUND_HALF_EVEN);
-    // }
+    public int getAccuracy(){
+        return accuracy;
+    }
 
-    // ¼ÆËã·´ÕıÇĞº¯Êı£¬²ÎÊı·¶Î§ÎªÊµÊı¼¯
+    public BigDecimal getPI(){
+        return PI;
+    }
+
+    public BigDecimal getE(){
+        return E;
+    }
+
     public BigDecimal atan(BigDecimal x){
-        //Ì©ÀÕÕ¹¿ªÊ½ÖĞxÔÚ½Ó½ü»ò>1Ê±ÊÕÁ²ÌØ±ğÂı
-        //·´ÕıÇĞº¯Êı²ÎÊıÈ¡Öµ·¶Î§ÎªÊµÊı¼¯
-        //¸ù¾İarctan(-x) = -arctan(x),½«²ÎÊı·¶Î§ÏŞÖÆµ½ÕıÊµÊı
-        //Èç¹ûx>1,¸ù¾İarctan(x) = PI/2-arctan(1/x),Çóarctan(1/x)£¬½«²ÎÊı·¶Î§×ª»»µ½[0, 1]Çø¼ä
-        //µ«xÔÚ½Ó½ü1Ê±(Èç0.999)ÊÕÁ²ÈÔÈ»ºÜÂı£¬½ÓÏÂÀ´½«²ÎÊıÏŞÖÆµ½[0, 0.5]Çø¼ä
-        //Èç¹ûx>0.5£¬¸ù¾İarctan(x)=arctan(y)+arctan((x-y)/(1+xy))£¬´Ë´¦È¡y=0.5£¬½«arctanµÄ²ÎÊıÏŞÖÆµ½0.5ÒÔÏÂ£¬´Ë´¦¿ÉÒÔÑ¡¸üĞ¡µÄÏŞÖÆÖµ´ïµ½¸ü¿ìµÄËÙ¶È£¬´ıÓÅ»¯......................................................................
+        boolean isMinus = false;
+        boolean isGt1 = false;
+        boolean isGt05 = false;
 
-        boolean isMinus = false; //²ÎÊıÊÇ·ñÎª¸º±êÖ¾Î»
-        boolean isGt1 = false; //²ÎÊıÊÇ·ñ´óÓÚ1±êÖ¾Î»
-        boolean isGt05 = false; //²ÎÊıÊÇ·ñ´óÓÚ0.5±êÖ¾Î»
-
-        if(x.signum() == -1){ //²ÎÊıÎª¸ºÊı£¬¸ù¾İarctan(x)=-arctan(-x)½«²ÎÊıÓë½á¹ûÈ¡·´
+        if(x.signum() == -1){
             x = x.negate();
             isMinus = true;
         }
 
-        if(x.compareTo(BigDecimal.ONE) > 0){ //²ÎÊı´óÓÚ1£¬È¡Æäµ¹Êı
+        if(x.compareTo(BigDecimal.ONE) > 0){
             x = BigDecimal.ONE.divide(x,accuracy,BigDecimal.ROUND_HALF_EVEN);
             isGt1 = true;
         }
 
-        if(x.compareTo(new BigDecimal("0.5")) > 0){ //²ÎÊı´óÓÚ0.5£¬°´ÕÕÉÏÃæ×ª»»
+        if(x.compareTo(new BigDecimal("0.5")) > 0){
             BigDecimal fm = x.multiply(new BigDecimal("0.5")).add(BigDecimal.ONE);
             x = x.subtract(new BigDecimal("0.5")).divide(fm,accuracy,BigDecimal.ROUND_HALF_EVEN);
             isGt05 = true;
         }
 
-        BigDecimal res = new BigDecimal("0"); //±£´æ½á¹û
-        BigDecimal term = new BigDecimal("0"); //±£´æ¼ÆËãµÄÃ¿Ò»Ïî
-        int i = 0; //µü´ú´ÎÊı
+        BigDecimal res = new BigDecimal("0");
+        BigDecimal term = new BigDecimal("0");
+        int i = 0;
 
-        do{ //¼ÆËã¹ı³Ì¸ù¾İarctan(x)µÄÌ©ÀÕÕ¹¿ªÊ½À´
+        do{
             term = x.pow(4*i+1).divide(new BigDecimal(4*i+1),accuracy,BigDecimal.ROUND_HALF_EVEN);
             term = term.subtract(x.pow(4*i+3).divide(new BigDecimal(4*i+3),accuracy,BigDecimal.ROUND_HALF_EVEN));
             res = res.add(term);
             i++;
-        }while(term.compareTo(accuracyNum) > 0); //ÀÛ¼ÓµÄÏîĞ¡ÓÚÉè¶¨¾«¶ÈÊıÖµÊ±ÍË³ö
+        }while(term.compareTo(accuracyNum) > 0);
 
-        if(isGt05){ //Èç¹û²ÎÊı´óÓÚ0.5£¬½á¹û¼ÓÉÏarctan(0.5)
+        if(isGt05){
             res = atan05.add(res);
         }
-        if(isGt1){ //Èç¹û²ÎÊı´óÓÚ1£¬Ê¹ÓÃPI/2¼õÈ¥½á¹û
+        if(isGt1){
             res = PI2.subtract(res);
         }
-        if(isMinus){ //Èç¹û²ÎÊıÎª¸º£¬½«½á¹ûÈ¡·´
+        if(isMinus){
             res = res.negate();
         }
 
-        return res.setScale(accuracy,BigDecimal.ROUND_HALF_EVEN); //½«½á¹û¸ü¸ÄÎªÉè¶¨¾«¶È·µ»Ø
+        return res.setScale(accuracy,BigDecimal.ROUND_HALF_EVEN);
     }
 
-    //¼ÆËã·´ÓàÏÒº¯Êı£¬²ÎÊı·¶Î§Îª[-1,1]
     public BigDecimal acos(BigDecimal x){
-        //ÏŞÖÆÇø¼äÎª[-1, 1]
-        //arcsin(x)+arccos(x)=PI/2;
-
-        return PI2.subtract(asin(x)).setScale(accuracy,BigDecimal.ROUND_HALF_EVEN); //·µ»ØPI2-arcsin(x)
+        return PI2.subtract(asin(x)).setScale(accuracy,BigDecimal.ROUND_HALF_EVEN);
     }
 
-    //¼ÆËã·´ÕıÏÒº¯Êı£¬²ÎÊı·¶Î§Îª[-1,1]
     public BigDecimal asin(BigDecimal x){
-        //·´ÕıÏÒº¯ÊıÊ¹ÓÃ·´ÕıÇĞº¯Êı¼ÆËã
-        //arcsin(x) = arctan(x/sqrt(1-x^2))
-
         boolean isMinus = false;
 
-        if(x.signum() == -1){ //²ÎÊıÎª¸º£¬¸ù¾İarcsin(x)=-arcsin(-x)£¬¶Ô²ÎÊıºÍ½á¹ûÈ¡·´
+        if(x.signum() == -1){
             x = x.negate();
             isMinus = true;
         }
 
-        if(x.compareTo(BigDecimal.ONE) > 0){ //ÏŞÖÆÇø¼äÎª[-1, 1]
-            System.out.println("¸ÃÖµÎŞÒâÒå,¶¨ÒåÓòÎª[-1,1]");
+        if(x.compareTo(BigDecimal.ONE) > 0){
+            System.out.println("å‚æ•°è¶…å‡ºèŒƒå›´,å®šä¹‰åŸŸä¸º[-1,1]");
             return BigDecimal.ZERO;
         }
-        else if(x.compareTo(BigDecimal.ONE) == 0){ //arcsin(1)£¬Ö±½Ó·µ»ØPI/2£¬1Îª²ÎÊıÎŞ·¨¼ÆËã
+        else if(x.compareTo(BigDecimal.ONE) == 0){
             return PI2;
         }
 
-        //ÀûÓÃÉÏÃæ¹«Ê½¼ÆËãarcsin(x)
         BigDecimal res = pow(x,new BigDecimal("2"));
         res = BigDecimal.ONE.subtract(res);
         res = pow(res,new BigDecimal("0.5"));
@@ -140,42 +115,33 @@ public class BigDecimalMath{
         return (isMinus ? res.negate() : res).setScale(accuracy,BigDecimal.ROUND_HALF_EVEN);
     }
 
-    //¼ÆËãÕıÇĞº¯Êı£¬µ¥Î»Îª»¡¶È
     public BigDecimal tan(BigDecimal x){
-        //tan(x) = sin(x)/cos(x)
-        //µ±½á¹û´óÓÚ10^accuracyËµÃ÷ÊÇÎŞÇî´ó,¼Ó¸öÅĞ¶ÏÌõ¼ş.....................................................................................................................................................................
-
-        if(x.abs().compareTo(PI2) >= 0){ //tan(x)µÄ¶¨ÒåÓòÎª(-PI/2,PI/2)
-            System.out.println("¸ÃÖµÎŞÒâÒå,¶¨ÒåÓòÎª(-PI/2,PI/2)");
+        if(x.abs().compareTo(PI2) >= 0){
+            System.out.println("å‚æ•°è¶…å‡ºèŒƒå›´,å®šä¹‰åŸŸä¸º(-PI/2,PI/2)");
             return BigDecimal.ZERO;
         }
 
         return sin(x).divide(cos(x),accuracy,BigDecimal.ROUND_HALF_EVEN);
     }
 
-    //¼ÆËãÓàÏÒº¯Êı£¬µ¥Î»Îª»¡¶È
     public BigDecimal cos(BigDecimal x){
-        //ÏÈ½«²ÎÊı×ª»»µ½[0,2PI]Çø¼ä
-        //ÔÙ½«²ÎÊı×ª»»µ½[0,PI/2]Çø¼ä
-        //¶ÔÓÚÈÎÒâ²ÎÊı¶¼Ê¹ÓÃ[0,PI/2]Çø¼äµÄÖµµÈĞ§¼ÆËã
-
         boolean isMinus = false;
 
-        x = x.abs(); //È«È¡ÕıÖµ£¬ÒòÎªcos(x) = cos(-x)
-        int quotient = x.divideToIntegralValue(PI2).intValue(); //¼ÆËã²ÎÊı³ıÒÔPI/2µÄÉÌ£¬ÉáÈ¥ÓàÊı
-        x = x.remainder(PI); //È¡x/(PI/2)µÄÓàÊı
+        x = x.abs();
+        int quotient = x.divideToIntegralValue(PI2).intValue();
+        x = x.remainder(PI);
 
-        switch(quotient % 4){ //ÅĞ¶Ï²ÎÊıµÈĞ§ÓÚ[0,PI/2],[PI/2,PI],[PI,3PI/2],[3PI/2,2PI]ÄÄ¸öÇø¼ä
-            case 1:x = PI.subtract(x);isMinus = true;break; //[PI/2,PI]Çø¼ä
-            case 2:isMinus = true;break; //[PI,3PI/2]Çø¼ä
-            case 3:x = PI.subtract(x);break; //[3PI/2,2PI]Çø¼ä
+        switch(quotient % 4){
+            case 1:x = PI.subtract(x);isMinus = true;break;
+            case 2:isMinus = true;break;
+            case 3:x = PI.subtract(x);break;
         }
 
         BigDecimal res = new BigDecimal("0");
         BigDecimal term = new BigDecimal("0");
         int i = 0;
 
-        do{ //¸ù¾İcos(x)µÄÌ©ÀÕÕ¹¿ªÊ½À´
+        do{
             term = x.pow(2*i).divide(fac(2*i),accuracy,BigDecimal.ROUND_HALF_EVEN);
             res = res.add(i%2==1 ? term.negate() : term);
             i++;
@@ -184,10 +150,7 @@ public class BigDecimalMath{
         return (isMinus ? res.negate() : res).setScale(accuracy,BigDecimal.ROUND_HALF_EVEN);
     }
 
-    //¼ÆËãÕıÏÒº¯Êı£¬µ¥Î»Îª»¡¶È
     public BigDecimal sin(BigDecimal x){
-        //¼ÆËã¹ı³Ì²Î¿¼cos(x)£¬Ö»ÊÇÌ©ÀÕÕ¹¿ªÊ½²»Ò»Ñù
-
         boolean isMinus = false;
 
         if(x.compareTo(BigDecimal.ZERO) < 0){
@@ -217,38 +180,81 @@ public class BigDecimalMath{
         return (isMinus ? res.negate() : res).setScale(accuracy,BigDecimal.ROUND_HALF_EVEN);
     }
 
-    //½Ç¶È×ª»¡¶È
     public BigDecimal toRadians(BigDecimal deg){
         deg = deg.divide(new BigDecimal("180"),accuracy,BigDecimal.ROUND_HALF_EVEN);
         return deg.multiply(PI).setScale(accuracy,BigDecimal.ROUND_HALF_EVEN);
     }
 
-    //»¡¶È×ª½Ç¶È
     public BigDecimal toDegrees(BigDecimal rad){
         rad = rad.multiply(new BigDecimal("180"));
         return rad.divide(PI,accuracy,BigDecimal.ROUND_HALF_EVEN);
     }
 
-    //¼ÆËãaµÄx´Î·½
-    public BigDecimal pow(BigDecimal a,BigDecimal x){
-        //Ê×ÏÈ¼ì²é²ÎÊıºÏ·¨ĞÔ£¬´ıÓÅ»¯..............................................................................................................................................................................
-        //0^0ÎŞÒâÒå
-        //a^0=1,a!=0
-        //µ±aÎª¸ºÊıÊ±£¬x²»ÄÜÎªÅ¼Êı
-        //µ±aÎª·Ç¸ºÊıÊ±£¬x¿ÉÎªÈÎÒâÊı
-        //.........................
+    // ==================== ç™¾åˆ†åº¦åˆ¶(Gradian)æ”¯æŒ ====================
+    // ç™¾åˆ†åº¦åˆ¶è¯´æ˜ï¼šä¸€ä¸ªåœ†å‘¨åˆ†ä¸º400ç™¾åˆ†åº¦(grad)ï¼Œè®°ä¸º400^g
+    // æ¢ç®—å…³ç³»ï¼š1^g = 0.9åº¦ = PI/200 å¼§åº¦
+    // ============================================================
 
+    public BigDecimal toGradians(BigDecimal deg){
+        return deg.multiply(new BigDecimal("400")).divide(new BigDecimal("180"),accuracy,BigDecimal.ROUND_HALF_EVEN);
+    }
+
+    public BigDecimal fromGradians(BigDecimal grad){
+        return grad.multiply(new BigDecimal("180")).divide(new BigDecimal("400"),accuracy,BigDecimal.ROUND_HALF_EVEN);
+    }
+
+    public BigDecimal radiansToGradians(BigDecimal rad){
+        return rad.multiply(new BigDecimal("200")).divide(PI,accuracy,BigDecimal.ROUND_HALF_EVEN);
+    }
+
+    public BigDecimal gradiansToRadians(BigDecimal grad){
+        return grad.multiply(PI).divide(new BigDecimal("200"),accuracy,BigDecimal.ROUND_HALF_EVEN);
+    }
+
+    public BigDecimal sinGradian(BigDecimal grad){
+        BigDecimal rad = gradiansToRadians(grad);
+        return sin(rad);
+    }
+
+    public BigDecimal cosGradian(BigDecimal grad){
+        BigDecimal rad = gradiansToRadians(grad);
+        return cos(rad);
+    }
+
+    public BigDecimal tanGradian(BigDecimal grad){
+        BigDecimal rad = gradiansToRadians(grad);
+        return tan(rad);
+    }
+
+    public BigDecimal asinGradian(BigDecimal x){
+        BigDecimal rad = asin(x);
+        return radiansToGradians(rad);
+    }
+
+    public BigDecimal acosGradian(BigDecimal x){
+        BigDecimal rad = acos(x);
+        return radiansToGradians(rad);
+    }
+
+    public BigDecimal atanGradian(BigDecimal x){
+        BigDecimal rad = atan(x);
+        return radiansToGradians(rad);
+    }
+
+    // ==================== ç™¾åˆ†åº¦åˆ¶æ”¯æŒç»“æŸ ====================
+
+    public BigDecimal pow(BigDecimal a,BigDecimal x){
         boolean isMinus = false;
 
-        if(x.signum() == -1){ //xÎª¸ºÊı£¬ÏÈ½«xÈ¡·´È»ºó¶Ô½á¹ûÈ¡µ¹Êı
+        if(x.signum() == -1){
             x = x.negate();
             isMinus = true;
         }
 
-        try{ //ÅĞ¶ÏxÊÇ·ñÎªÕûÊı£¬ÎªÕûÊıµÄ»°Ö±½ÓÊ¹ÓÃBigDecimalµÄpowº¯Êı
+        try{
             x.intValueExact();
-        }catch(Exception e){ //x²»ÎªÕûÊı£¬Ê¹ÓÃa^xµÄÌ©ÀÕÕ¹¿ªÊ½¼ÆËã£¬ÒÔÏÂ¼ÆËã¹ı³Ì²Î¿¼a^xµÄÌ©ÀÕÕ¹¿ªÊ½
-            BigDecimal xlna = x.multiply(log(a)).setScale(accuracy,BigDecimal.ROUND_HALF_EVEN); //¼ÆËãx*ln(a)
+        }catch(Exception e){
+            BigDecimal xlna = x.multiply(log(a)).setScale(accuracy,BigDecimal.ROUND_HALF_EVEN);
             BigDecimal res = new BigDecimal("0");
             BigDecimal term = new BigDecimal("0");
             int i = 0;
@@ -257,118 +263,92 @@ public class BigDecimalMath{
                 term = xlna.pow(i).divide(fac(i),accuracy,BigDecimal.ROUND_HALF_EVEN);
                 res = res.add(term);
                 i++;
-            }while(term.abs().compareTo(accuracyNum) > 0); //´Ë´¦±ØĞëÓÃ¾ø¶ÔÖµ±È½Ï£¬ÒòÎªxlna¿ÉÄÜÎª¸ºÊı
+            }while(term.abs().compareTo(accuracyNum) > 0);
     
             return isMinus ? BigDecimal.ONE.divide(res,accuracy,BigDecimal.ROUND_HALF_EVEN) : res.setScale(accuracy,BigDecimal.ROUND_HALF_EVEN);
         }
 
-        BigDecimal res = a.pow(x.intValue()).setScale(accuracy,BigDecimal.ROUND_HALF_EVEN); //xÎªÕûÊı£¬Ö±½Óµ÷ÓÃBigDecimalµÄpowº¯Êı
+        BigDecimal res = a.pow(x.intValue()).setScale(accuracy,BigDecimal.ROUND_HALF_EVEN);
         return isMinus ? BigDecimal.ONE.divide(res,accuracy,BigDecimal.ROUND_HALF_EVEN) : res.setScale(accuracy,BigDecimal.ROUND_HALF_EVEN);
     }
 
-    //ÒÔaÎªµ×xµÄ¶ÔÊı£¬º¯ÊıÖØÔØ
     public BigDecimal log(BigDecimal a,BigDecimal x){
-        //ÒÔaÎªµ×xµÄ¶ÔÊı=log(x)/log(a)
         BigDecimal res = log(x).divide(log(a),accuracy,BigDecimal.ROUND_HALF_EVEN);
         return res.setScale(accuracy,BigDecimal.ROUND_HALF_EVEN);
     }
 
-    //¼ÆËãÒÔeÎªµ×xµÄ¶ÔÊı
     public BigDecimal log(BigDecimal x){
-        //¸Ãº¯Êıµ÷ÓÃlog_095_105º¯ÊıÊµÏÖ¶Ô(0,+ÎŞÇî)·¶Î§µÄ²ÎÊıÇó¶ÔÊı
-        //²ÎÊıx±ØĞë´óÓÚ0
-        //ÏÈËõ·Åµ½(0.5, 5]£¬ÓÃµ½ln(10)
-        //ÔÙËõ·Åµ½(0.95, 1.05]£¬ÓÃµ½ln(1.1........)
-
         if(x.compareTo(BigDecimal.ZERO) <= 0){
-            System.out.println("²ÎÊı±ØĞë´óÓÚ0");
+            System.out.println("å‚æ•°å¿…é¡»å¤§äº0");
             return BigDecimal.ZERO;
         }
 
         BigDecimal res = new BigDecimal("0");
-        int ln10Count = 0; //10±¶Ëõ·ÅÀÛ¼Ó±äÁ¿
-        int ln1_1Count = 0; //1.1±¶Ëõ·ÅÀÛ¼Ó±äÁ¿
+        int ln10Count = 0;
+        int ln1_1Count = 0;
 
-        //ln(x)=a*ln(10)+b*ln(1.1)+ln(y)
-        //ÆäÖĞx=10a*1.1b*y
-        while(x.compareTo(new BigDecimal("5")) > 0){ //²ÎÊı´óÓÚ5£¬10±¶ËõĞ¡£¬¸ÃÑ­»·Ö´ĞĞxlog10´Î£¬¼´(ÒÔ10Îªµ×xµÄ¶ÔÊı)´Î
-            x = x.divide(BigDecimal.TEN,accuracy,BigDecimal.ROUND_HALF_EVEN); //½«¸Ã²ÎÊı³ıÒÔ10
-            ln10Count++; //ÀÛ¼ÓÒ»´Î´ú±í½øĞĞÁËÒ»´Î10±¶ËõĞ¡
+        while(x.compareTo(new BigDecimal("5")) > 0){
+            x = x.divide(BigDecimal.TEN,accuracy,BigDecimal.ROUND_HALF_EVEN);
+            ln10Count++;
         }
-        while(x.compareTo(new BigDecimal("0.5")) < 0){ //²ÎÊıĞ¡ÓÚ0.5,10±¶·Å´ó£¬¸ÃÑ­»·Ö´ĞĞxlog0.1£¬¼´(ÒÔ0.1Îªµ×xµÄ¶ÔÊı)´Î
-            x = x.multiply(BigDecimal.TEN); //½«²ÎÊı³ËÒÔ10
-            ln10Count--; //ÀÛ¼ÓÒ»´Î´ú±í½øĞĞÁËÒ»´Î10±¶·Å´ó
+        while(x.compareTo(new BigDecimal("0.5")) < 0){
+            x = x.multiply(BigDecimal.TEN);
+            ln10Count--;
         }
 
-        while(x.compareTo(new BigDecimal("1.05")) > 0){ //²ÎÊı´óÓÚ1.05£¬1.1±¶ËõĞ¡£¬¸ÃÑ­»·×î¶àÖ´ĞĞ24´Î£¬¼´10/(1.1^24)<1.05
+        while(x.compareTo(new BigDecimal("1.05")) > 0){
             x = x.divide(_105_095,accuracy,BigDecimal.ROUND_HALF_EVEN);
-            ln1_1Count++; //ÀÛ¼ÓÒ»´Î´ú±í½øĞĞÁËÒ»´Î1.1±¶ËõĞ¡
+            ln1_1Count++;
         }
-        while(x.compareTo(new BigDecimal("0.95")) < 0){ //²ÎÊıĞ¡ÓÚ0.95£¬1.1±¶·Å´ó£¬¸ÃÑ­»·×î¶àÖ´ĞĞ7´Î£¬¼´0.5*(1.1^7)>0.95
+        while(x.compareTo(new BigDecimal("0.95")) < 0){
             x = x.multiply(_105_095);
-            ln1_1Count--; //ÀÛ¼ÓÒ»´Î´ú±í½øĞĞÁËÒ»´Î1.1±¶·Å´ó
+            ln1_1Count--;
         }
-        x = x.setScale(accuracy,BigDecimal.ROUND_HALF_EVEN); //ÖØĞÂÉèÖÃÉáÈëÎ»
+        x = x.setScale(accuracy,BigDecimal.ROUND_HALF_EVEN);
 
-        res = log10.multiply(new BigDecimal(ln10Count)); //¼ÆËãln10Count*ln(10)µÄÖµ
-        res = res.add(log_105_095.multiply(new BigDecimal(ln1_1Count))); //¼ÆËãln1_1Count*ln(1.1)µÄÖµ
+        res = log10.multiply(new BigDecimal(ln10Count));
+        res = res.add(log_105_095.multiply(new BigDecimal(ln1_1Count)));
 
-        return res.add(log_095_105(x)).setScale(accuracy,BigDecimal.ROUND_HALF_EVEN); //¼ÆËãËõ·Åµ½[0.95, 1.05]Çø¼äµÄln(x)µÄÖµ
+        return res.add(log_095_105(x)).setScale(accuracy,BigDecimal.ROUND_HALF_EVEN);
     }
 
-    //Ö÷ÒªÓÃÓÚ¼ÆËã[0.95,1.05]Çø¼äÄÚµÄln(x)µÄÖµ£¬¼ÆËãÇø¼äÍâµÄÊıÒ²¿ÉÒÔ£¬µ«Ô½Ô¶Àë¡°1¡±ÊÕÁ²Ô½Âı£¬´ÖÂÔ²âÊÔ¼ÆËãln(10)´ó¸ÅºÄÊ±3s
     private BigDecimal log_095_105(BigDecimal x){
-        if(x.compareTo(BigDecimal.ZERO) <= 0){ //ln(x)ÖĞ²ÎÊıx±ØĞë´óÓÚ0
-            System.out.println("²ÎÊı±ØĞë´óÓÚ0");
+        if(x.compareTo(BigDecimal.ZERO) <= 0){
+            System.out.println("å‚æ•°å¿…é¡»å¤§äº0");
             return BigDecimal.ZERO;
         }
 
-        //ln(x)µÄÌ©ÀÕÕ¹¿ª£ºln(x)=2y(y^0/1 + y^2/3 + y^4/5 + y^6/7 + ...)
-        //ÆäÖĞ£ºy=(x-1)/(x+1)
-        BigDecimal y = (x.subtract(BigDecimal.ONE)).divide(x.add(BigDecimal.ONE),accuracy,BigDecimal.ROUND_HALF_EVEN); //ÏÈ¼ÆËã³öy
-        BigDecimal res = new BigDecimal("0"); //ÀÛ¼ÓµÄ½á¹û
-        BigDecimal term = new BigDecimal("0"); //ÔÚÑ­»·ÖĞ¼ÆËãÃ¿Ò»Ïî£¬ÀÛ¼Ó
-        int i = 0; // ÀÛ¼Ó±äÁ¿
+        BigDecimal y = (x.subtract(BigDecimal.ONE)).divide(x.add(BigDecimal.ONE),accuracy,BigDecimal.ROUND_HALF_EVEN);
+        BigDecimal res = new BigDecimal("0");
+        BigDecimal term = new BigDecimal("0");
+        int i = 0;
 
         do{
-            term = y.pow(2*i).divide(new BigDecimal(2*i+1),accuracy,BigDecimal.ROUND_HALF_EVEN); //°´ÕÕÕ¹¿ªµÄÍ¨Ïî¹«Ê½¼ÆËãµÚiÏî
-            res = res.add(term); //Ã¿ÏîÀÛ¼Ó
-            i++; //µÚiÏî
-        }while(term.compareTo(accuracyNum) > 0); //µ±ÀÛ¼ÓµÄÏîĞ¡ÓÚ¾«¶ÈÒªÇóÊ±ÍË³ö£¬´ú±íÒÑ´ïµ½Éè¶¨¾«¶È
+            term = y.pow(2*i).divide(new BigDecimal(2*i+1),accuracy,BigDecimal.ROUND_HALF_EVEN);
+            res = res.add(term);
+            i++;
+        }while(term.compareTo(accuracyNum) > 0);
 
         res = res.multiply(y);
-        res = res.multiply(new BigDecimal("2")); //³ËÒÔÇ°ÃæµÄ2y
+        res = res.multiply(new BigDecimal("2"));
         
-        return res.setScale(accuracy,BigDecimal.ROUND_HALF_EVEN); //½«½á¹û¾«¶ÈÉèÎªaccuracy
+        return res.setScale(accuracy,BigDecimal.ROUND_HALF_EVEN);
     }
 
-    //¼ÆËã½×³Ë£¬Ó¦´«ÈëÖµÎª·Ç¸ºÕûÊıµÄBigDecimal£¬´«ÈëĞ¡Êı»á×Ô¶¯È¥Î²£¬´«Èë¸ºÊıÊä³ö1
     public BigDecimal fac(int n){
-        if(n < 0){//¸ºÊıÃ»ÓĞ½×³Ë
-            System.out.println("¸ºÊıÃ»ÓĞ½×³Ë");
+        if(n < 0){
+            System.out.println("è´Ÿæ•°æ²¡æœ‰é˜¶ä¹˜");
             return BigDecimal.ZERO;
         }
 
         BigInteger res = new BigInteger("1");
-        BigInteger Bn = BigInteger.valueOf(n); //½«n×ªÎªBigIntegerÀàĞÍ
+        BigInteger Bn = BigInteger.valueOf(n);
 
-        while(Bn.compareTo(BigInteger.ONE) > 0){ //´óÓÚ1µÄÊ±ºòÀÛ³Ë
+        while(Bn.compareTo(BigInteger.ONE) > 0){
             res = res.multiply(Bn);
-            Bn = Bn.subtract(BigInteger.ONE); //×Ô¼õ1
+            Bn = Bn.subtract(BigInteger.ONE);
         }
 
-        return new BigDecimal(res); //½×³Ë½á¹ûÒ»¶¨ÎªÕûÊı£¬²»ĞèÒª¹æ¶¨¾«¶È
-    }
-
-    public int getAccuracy(){ //·µ»ØÉè¶¨¾«¶È
-        return accuracy;
-    }
-
-    public BigDecimal getPI(){ //·µ»ØÔ²ÖÜÂÊPIµÄÖµ£¬²»ÄÜ½«PI¶¨ÒåÎªÀà±äÁ¿£¬ÒòÎªPIµÄÖµËæ×ÅÉè¶¨µÄ¾«¶È¶ø¸Ä±ä
-        return PI.setScale(accuracy,BigDecimal.ROUND_HALF_EVEN);
-    }
-
-    public BigDecimal getE(){ //·µ»Ø×ÔÈ»³£ÊıEµÄÖµ£¬²»ÄÜ½«E¶¨ÒåÎªÀà±äÁ¿£¬ÒòÎªEµÄÖµËæ×ÅÉè¶¨µÄ¾«¶È¶ø¸Ä±ä
-        return E.setScale(accuracy,BigDecimal.ROUND_HALF_EVEN);
+        return new BigDecimal(res).setScale(accuracy,BigDecimal.ROUND_HALF_EVEN);
     }
 }
