@@ -1,7 +1,7 @@
 /**
- * B_¿ªÍ·µÄ±äÁ¿Îª°´Å¥±äÁ¿
- * T_¿ªÍ·µÄ±äÁ¿ÎªÎÄ±¾ÏÔÊ¾±äÁ¿
- * S_¿ªÍ·µÄ±äÁ¿Îª×Ö·û´®±äÁ¿
+ * B_å¼€å¤´è¡¨ç¤ºæŒ‰é’®ç»„ä»¶
+ * T_å¼€å¤´è¡¨ç¤ºæ–‡æœ¬æ˜¾ç¤ºç»„ä»¶
+ * S_å¼€å¤´è¡¨ç¤ºå­—ç¬¦ä¸²å˜é‡
  * 
  */
 
@@ -17,154 +17,161 @@ import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.awt.event.ActionListener;
 import java.awt.event.ActionEvent;
+import java.awt.Dimension;
+import java.awt.Toolkit;
 
 class CalculatorHMI extends JFrame{
-    private MixedOperation eq = new MixedOperation(32); //»ìºÏÔËËãÀà£¬ÉèÖÃ¾«¶ÈÎªĞ¡Êıµãºó34Î»
-    private GridBagConstraints gridBagConstraints = new GridBagConstraints(); //ÊµÀı»¯¸Ã¶ÔÏóÓÃÀ´¶Ô×é¼ş½øĞĞ¹ÜÀí
-    private GridBagLayout gridBagLayout = new GridBagLayout(); //ÊµÀı»¯²¼¾Ö¶ÔÏó
-    private DecimalFormat df = new DecimalFormat(); //¶Ô×Ö·û´®½øĞĞ¸ñÊ½»¯£¬ÈıÎ»Ò»×é·Ö¸î
+    private MixedOperation eq = new MixedOperation(32); //æ··åˆè¿ç®—ç±»ï¼Œè®¾ç½®ç²¾åº¦ä¸ºå°æ•°ç‚¹å34ä½
+    private GridBagConstraints gridBagConstraints = new GridBagConstraints(); //å®ä¾‹åŒ–çº¦æŸå¯¹è±¡ï¼Œå¯¹ç»„ä»¶è¿›è¡Œç®¡ç†
+    private GridBagLayout gridBagLayout = new GridBagLayout(); //å®ä¾‹åŒ–å¸ƒå±€å¯¹è±¡
+    private DecimalFormat df = new DecimalFormat(); //å¯¹å­—ç¬¦ä¸²è¿›è¡Œæ ¼å¼åŒ–ï¼Œæ¯ä¸‰ä½ä¸€ä¸ªé€—å·
 
-    private boolean _2ndFlag = false; //¼ÇÂ¼µ±Ç°ÇĞ»»µ½ÄÄ×é°´¼ü
-    private boolean DegRadFlag = true; //¼ÇÂ¼µ±Ç°Ê¹ÓÃ½Ç¶È»¹ÊÇ»¡¶È
-    private boolean calculateFlag = false; //Èç¹ûÉÏÒ»²½½øĞĞÁË¼ÆËã£¬¸Ã±êÖ¾ÎªÎªtrue
+    private boolean _2ndFlag = false; //è®°å½•å½“å‰åˆ‡æ¢ç§‘å­¦å‡½æ•°æŒ‰é’®
+    private boolean DegRadFlag = true; //è®°å½•å½“å‰ä½¿ç”¨è§’åº¦è¿˜æ˜¯å¼§åº¦
+    private boolean calculateFlag = false; //å¦‚æœä¸Šä¸€æ¬¡è¿›è¡Œäº†è®¡ç®—ï¼Œè¯¥æ ‡å¿—ä½ä¸ºtrue
 
-    //µÚ0ĞĞ
-    private JButton B_interface = new JButton("¿ÆÑ§"); //¼ÆËãÆ÷°æ±¾ÇĞ»»
-    //µÚ1ĞĞ
-    private JTextField T_Eq = new JTextField(""); //ÏÔÊ¾ÊäÈëËãÊ½
-    //µÚ2ĞĞ
-    private JTextField T_Res = new JTextField("0"); //ÏÔÊ¾Êä³ö½á¹û
-    //µÚ3ĞĞ
-    private JButton B_DegRad = new JButton("Deg"); //½Ç¶ÈÓë»¡¶È×ª»»
-    private JButton B_F_E = new JButton("F-E"); //ÆÕÍ¨ÊıÖµÓë¿ÆÑ§¼ÆÊı·¨×ª»»
-    private JButton B_M_down = new JButton("M¡ı"); //ÄÚ´æ²Ù×÷£¬ÔİÊ±²»ÓÃ
-    //µÚ4ĞĞ
-    private JButton B_MC = new JButton("MC"); //ÄÚ´æ²Ù×÷£¬ÔİÊ±²»ÓÃ
-    private JButton B_MR = new JButton("MR"); //ÄÚ´æ²Ù×÷£¬ÔİÊ±²»ÓÃ
-    private JButton B_M_add = new JButton("M+"); //ÄÚ´æ²Ù×÷£¬ÔİÊ±²»ÓÃ
-    private JButton B_M_dec = new JButton("M-"); //ÄÚ´æ²Ù×÷£¬ÔİÊ±²»ÓÃ
-    private JButton B_MS = new JButton("MS"); //ÄÚ´æ²Ù×÷£¬ÔİÊ±²»ÓÃ
-    //µÚ5ĞĞ
-    private JButton B_secondFunction = new JButton("2nd"); //ÇĞ»»°´¼üµÚ¶ş¹¦ÄÜ
-    private JButton B_sin = new JButton("sin"); //ÕıÏÒº¯Êı
-    private JButton B_cos = new JButton("cos"); //ÓàÏÒº¯Êı
-    private JButton B_tan = new JButton("tan"); //ÕıÇĞº¯Êı
-    private JButton B_Exp = new JButton("Exp"); //Ö¸Êıº¯Êı
-    //µÚ6ĞĞ
-    private JButton B_sqrt = new JButton("2¡Ìx"); //¿ª¸ùºÅ
-    private JButton B_reciprocal = new JButton("1/x"); //µ¹Êı
-    private JButton B_Mod = new JButton("Mod"); //È¡Óà
-    private JButton B_CE = new JButton("CE"); //Çå¿ÕÊäÈëÊä³ö
-    private JButton B_backspace = new JButton("¡û"); //ÍË¸ñ£¬Çå³ıÊäÈëµÄ×îºóÒ»Î»
-    //µÚ7ĞĞ
-    private JButton B_square = new JButton("x^2"); //Æ½·½
-    private JButton B_leftBracket = new JButton("("); //»ìºÏÔËËãµÄ×óÀ¨ºÅ
-    private JButton B_rightBracket = new JButton(")"); //»ìºÏÔËËãµÄÓÒÀ¨ºÅ
-    private JButton B_factorial = new JButton("n!"); //½×³Ë
-    private JButton B_div = new JButton("/"); //³ıºÅ
-    //µÚ8ĞĞ
-    private JButton B_pow = new JButton("x^n"); //xµÄn´Î·½
-    private JButton B_7 = new JButton("7"); //Êı×Ö7
-    private JButton B_8 = new JButton("8"); //Êı×Ö8
-    private JButton B_9 = new JButton("9"); //Êı×Ö9
-    private JButton B_mul = new JButton("*"); //³ËºÅ
-    //µÚ9ĞĞ
-    private JButton B_log = new JButton("log"); //ÒÔ10Îªµ×µÄ¶ÔÊı
-    private JButton B_4 = new JButton("4"); //Êı×Ö4
-    private JButton B_5 = new JButton("5"); //Êı×Ö5
-    private JButton B_6 = new JButton("6"); //Êı×Ö6
-    private JButton B_dec = new JButton("-"); //¼õºÅ
-    //µÚ10ĞĞ
-    private JButton B_ln = new JButton("ln"); //ÒÔeÎªµ×µÄ¶ÔÊı
-    private JButton B_1 = new JButton("1"); //Êı×Ö1
-    private JButton B_2 = new JButton("2"); //Êı×Ö2
-    private JButton B_3 = new JButton("3"); //Êı×Ö3
-    private JButton B_add = new JButton("+"); //¼ÓºÅ
-    //µÚ11ĞĞ
-    private JButton B_pi_e = new JButton("¦Ğ"); //Ô²ÖÜÂÊ¦Ğ»ò×ÔÈ»³£Êıe
-    private JButton B_negation = new JButton("+/-"); //Õı/¸ºÇĞ»»£¬È¡·´
-    private JButton B_0 = new JButton("0"); //Êı×Ö0
-    private JButton B_point = new JButton("."); //Ğ¡Êıµã
-    private JButton B_equal = new JButton("="); //µÈºÅ
-    //ÊäÈëÊä³ö×Ö·û´®
-    private String S_input = new String(""); //±£´æÊäÈëµÄËãÊ½
-    private BigDecimal S_output = new BigDecimal("0"); //±£´æ¼ÆËã½á¹û
+    //ç¬¬0è¡Œ
+    private JButton B_interface = new JButton("ç§‘å­¦"); //ç§‘å­¦è®¡ç®—å™¨åˆ‡æ¢
+    //ç¬¬1è¡Œ
+    private JTextField T_Eq = new JTextField(""); //æ˜¾ç¤ºè®¡ç®—è¡¨è¾¾å¼
+    //ç¬¬2è¡Œ
+    private JTextField T_Res = new JTextField("0"); //æ˜¾ç¤ºè®¡ç®—ç»“æœ
+    //ç¬¬3è¡Œ
+    private JButton B_DegRad = new JButton("Deg"); //è§’åº¦ä¸å¼§åº¦è½¬æ¢
+    private JButton B_F_E = new JButton("F-E"); //æ™®é€šæ•°å€¼ä¸ç§‘å­¦è®¡æ•°æ³•è½¬æ¢
+    private JButton B_M_down = new JButton("Mâ–¼"); //å†…å­˜æ•°æ®ä¸‹æ‹‰æ˜¾ç¤º
+    //ç¬¬4è¡Œ
+    private JButton B_MC = new JButton("MC"); //å†…å­˜æ¸…é™¤
+    private JButton B_MR = new JButton("MR"); //å†…å­˜è¯»å–
+    private JButton B_M_add = new JButton("M+"); //å†…å­˜åŠ 
+    private JButton B_M_dec = new JButton("M-"); //å†…å­˜å‡
+    private JButton B_MS = new JButton("MS"); //å†…å­˜å­˜å‚¨
+    //ç¬¬5è¡Œ
+    private JButton B_secondFunction = new JButton("2nd"); //åˆ‡æ¢åˆ°ç¬¬äºŒåŠŸèƒ½
+    private JButton B_sin = new JButton("sin"); //æ­£å¼¦å‡½æ•°
+    private JButton B_cos = new JButton("cos"); //ä½™å¼¦å‡½æ•°
+    private JButton B_tan = new JButton("tan"); //æ­£åˆ‡å‡½æ•°
+    private JButton B_Exp = new JButton("Exp"); //æŒ‡æ•°è¡¨ç¤º
+    //ç¬¬6è¡Œ
+    private JButton B_sqrt = new JButton("2âˆšx"); //å¹³æ–¹æ ¹
+    private JButton B_reciprocal = new JButton("1/x"); //å€’æ•°
+    private JButton B_Mod = new JButton("Mod"); //å–æ¨¡
+    private JButton B_CE = new JButton("CE"); //æ¸…é™¤å½“å‰è¾“å…¥
+    private JButton B_backspace = new JButton("â†"); //é€€æ ¼åˆ é™¤æœ€åä¸€ä½
+    //ç¬¬7è¡Œ
+    private JButton B_square = new JButton("x^2"); //å¹³æ–¹
+    private JButton B_leftBracket = new JButton("("); //å·¦æ‹¬å·
+    private JButton B_rightBracket = new JButton(")"); //å³æ‹¬å·
+    private JButton B_factorial = new JButton("n!"); //é˜¶ä¹˜
+    private JButton B_div = new JButton("Ã·"); //é™¤å·
+    //ç¬¬8è¡Œ
+    private JButton B_pow = new JButton("x^n"); //xçš„næ¬¡æ–¹
+    private JButton B_7 = new JButton("7"); //æ•°å­—7
+    private JButton B_8 = new JButton("8"); //æ•°å­—8
+    private JButton B_9 = new JButton("9"); //æ•°å­—9
+    private JButton B_mul = new JButton("Ã—"); //ä¹˜å·
+    //ç¬¬9è¡Œ
+    private JButton B_log = new JButton("log"); //ä»¥10ä¸ºåº•çš„å¯¹æ•°
+    private JButton B_4 = new JButton("4"); //æ•°å­—4
+    private JButton B_5 = new JButton("5"); //æ•°å­—5
+    private JButton B_6 = new JButton("6"); //æ•°å­—6
+    private JButton B_dec = new JButton("-"); //å‡å·
+    //ç¬¬10è¡Œ
+    private JButton B_ln = new JButton("ln"); //ä»¥eä¸ºåº•çš„å¯¹æ•°
+    private JButton B_1 = new JButton("1"); //æ•°å­—1
+    private JButton B_2 = new JButton("2"); //æ•°å­—2
+    private JButton B_3 = new JButton("3"); //æ•°å­—3
+    private JButton B_add = new JButton("+"); //åŠ å·
+    //ç¬¬11è¡Œ
+    private JButton B_pi_e = new JButton("Ï€"); //åœ†å‘¨ç‡Ï€å’Œè‡ªç„¶å¸¸æ•°e
+    private JButton B_negation = new JButton("+/-"); //æ­£è´Ÿåˆ‡æ¢å–å
+    private JButton B_0 = new JButton("0"); //æ•°å­—0
+    private JButton B_point = new JButton("."); //å°æ•°ç‚¹
+    private JButton B_equal = new JButton("="); //ç­‰å·
+    //è¾“å…¥è¾“å‡ºå­—ç¬¦ä¸²
+    private String S_input = new String(""); //è¾“å…¥çš„è®¡ç®—è¡¨è¾¾å¼
+    private BigDecimal S_output = new BigDecimal("0"); //è®¡ç®—çš„ç»“æœ
 
     public CalculatorHMI(){
-        df.setMaximumFractionDigits(32); //ÊıÖµÏÔÊ¾µ½Ğ¡Êıµãºó32Î»
-        df.setRoundingMode(RoundingMode.HALF_EVEN); //ÒøĞĞ¼ÒÉáÈë·¨
-        df.setGroupingSize(3); //ÉèÖÃÊı×Ö·Ö×é´óĞ¡£¬¶Ô½á¹û3Î»Ò»Ìå»®·Ö¿ª
+        df.setMaximumFractionDigits(32); //æ•°å€¼æ˜¾ç¤ºå°æ•°ç‚¹å32ä½
+        df.setRoundingMode(RoundingMode.HALF_EVEN); //å››èˆäº”å…¥æ³•
+        df.setGroupingSize(3); //æ ¼å¼åŒ–å­—ç¬¦ä¸²å¤§å°ï¼Œæ¯3ä½ä¸€ä¸ªé€—å·åˆ†éš”
 
-        T_Eq.setHorizontalAlignment(JTextField.RIGHT); //ÊäÈëËãÊ½ÎÄ±¾ÏÔÊ¾ÓÒ¶ÔÆë
-        T_Res.setHorizontalAlignment(JTextField.RIGHT); //½á¹ûÎÄ±¾ÏÔÊ¾ÓÒ¶ÔÆë
+        T_Eq.setHorizontalAlignment(JTextField.RIGHT); //è®¡ç®—è¡¨è¾¾å¼æ–‡æœ¬å³å¯¹é½
+        T_Res.setHorizontalAlignment(JTextField.RIGHT); //ç»“æœæ–‡æœ¬å³å¯¹é½
 
-        this.setSize(277,365); //½çÃæ´óĞ¡
+        // è®¾ç½®çª—å£å¤§å°ä¸ºå±å¹•çš„40%ï¼Œæœ€å°å°ºå¯¸ä¸º400x500
+        Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
+        int width = (int)(screenSize.width * 0.4);
+        int height = (int)(screenSize.height * 0.6);
+        this.setSize(Math.max(width, 400), Math.max(height, 500));
+        this.setMinimumSize(new Dimension(400, 500));
         this.setLocationRelativeTo(null);
-        this.setDefaultCloseOperation(3);
-        this.setResizable(false);
-        this.setLayout(gridBagLayout); //´°Ìå¶ÔÏóÉèÖÃÎªGridBagLayout²¼¾Ö
-        gridBagConstraints.fill = GridBagConstraints.BOTH; //¸Ã·½·¨ÊÇÎªÁËÉèÖÃÈç¹û×é¼şËùÔÚµÄÇøÓò±È×é¼ş±¾ÉíÒª´óÊ±µÄÏÔÊ¾Çé¿ö 
+        this.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        this.setResizable(true); // å…è®¸çª—å£è°ƒèŠ‚å¤§å°
+        this.setLayout(gridBagLayout); //è®¾ç½®å¸ƒå±€ç®¡ç†ä¸ºGridBagLayoutç±»å‹
+        gridBagConstraints.fill = GridBagConstraints.BOTH; //è¯¥æ–¹æ³•è®¾ç½®ä¸ºç»„ä»¶åœ¨ç½‘æ ¼ä¸­å¡«å……æ˜¾ç¤º
         
-        //µÚ0ĞĞ
+        //ç¬¬0è¡Œ
         setControl(B_interface,0,0,2,1);
-        //µÚ1ĞĞ
-        setControl(T_Eq,0,1,5,1); //ËãÊ½ÏÔÊ¾
-        //µÚ2ĞĞ
-        setControl(T_Res,0,2,5,1); //½á¹ûÏÔÊ¾
-        //µÚ3ĞĞ
-        setControl(B_DegRad,0,3,1,1); //½Ç¶ÈÓë»¡¶ÈÇĞ»»
-        setControl(B_F_E,1,3,1,1); //Î´Öª¹¦ÄÜ£¬±£Áô
-        setControl(B_M_down,4,3,1,1); //M¡ı
-        //µÚ4ĞĞ
+        //ç¬¬1è¡Œ
+        setControl(T_Eq,0,1,5,1); //è¡¨è¾¾å¼æ˜¾ç¤º
+        //ç¬¬2è¡Œ
+        setControl(T_Res,0,2,5,1); //ç»“æœæ˜¾ç¤º
+        //ç¬¬3è¡Œ
+        setControl(B_DegRad,0,3,1,1); //è§’åº¦ä¸å¼§åº¦åˆ‡æ¢
+        setControl(B_F_E,1,3,1,1); //æœªçŸ¥åŠŸèƒ½ï¼Œé¢„ç•™
+        setControl(B_M_down,4,3,1,1); //Mä¸‹æ‹‰
+        //ç¬¬4è¡Œ
         setControl(B_MC,0,4,1,1); //MC
         setControl(B_MR,1,4,1,1); //MR
         setControl(B_M_add,2,4,1,1); //M+
         setControl(B_M_dec,3,4,1,1); //M-
         setControl(B_MS,4,4,1,1); //MS
-        //µÚ5ĞĞ
-        setControl(B_secondFunction,0,5,1,1); //µÚ¶ş¹¦ÄÜÇĞ»»°´Å¥
+        //ç¬¬5è¡Œ
+        setControl(B_secondFunction,0,5,1,1); //ç¬¬äºŒåŠŸèƒ½åˆ‡æ¢æŒ‰é’®
         setControl(B_sin,1,5,1,1); //sin,asin
         setControl(B_cos,2,5,1,1); //cos,acos
         setControl(B_tan,3,5,1,1); //tan,atan
-        setControl(B_Exp,4,5,1,1); //¿ÆÑ§¼ÆÊı·¨±íÊ¾
-        //µÚ6ĞĞ
-        setControl(B_sqrt,0,6,1,1); //¿ª¸ùºÅ
-        setControl(B_reciprocal,1,6,1,1); //µ¹Êı
-        setControl(B_Mod,2,6,1,1); //È¡Óà
-        setControl(B_CE,3,6,1,1); //Çå¿ÕÊäÈë
-        setControl(B_backspace,4,6,1,1); //Çå³ı×îºóÒ»Î»ÊäÈë
-        //µÚ7ĞĞ
-        setControl(B_square,0,7,1,1); //Æ½·½
-        setControl(B_leftBracket,1,7,1,1); //×óÀ¨ºÅ
-        setControl(B_rightBracket,2,7,1,1); //ÓÒÀ¨ºÅ
-        setControl(B_factorial,3,7,1,1); //½×³Ë
-        setControl(B_div,4,7,1,1); //³ıºÅ
-        //µÚ8ĞĞ
-        setControl(B_pow,0,8,1,1); //xµÄn´Î·½
-        setControl(B_7,1,8,1,1); //Êı×Ö7
-        setControl(B_8,2,8,1,1); //Êı×Ö8
-        setControl(B_9,3,8,1,1); //Êı×Ö9
-        setControl(B_mul,4,8,1,1); //³ËºÅ
-        //µÚ9ĞĞ
-        setControl(B_log,0,9,1,1); //ÒÔ10Îªµ×µÄ¶ÔÊı
-        setControl(B_4,1,9,1,1); //Êı×Ö4
-        setControl(B_5,2,9,1,1); //Êı×Ö5
-        setControl(B_6,3,9,1,1); //Êı×Ö6
-        setControl(B_dec,4,9,1,1); //¼õºÅ
-        //µÚ10ĞĞ
-        setControl(B_ln,0,10,1,1); //ÒÔeÎªµ×µÄ¶ÔÊı
-        setControl(B_1,1,10,1,1); //Êı×Ö1
-        setControl(B_2,2,10,1,1); //Êı×Ö2
-        setControl(B_3,3,10,1,1); //Êı×Ö3
-        setControl(B_add,4,10,1,1); //¼ÓºÅ
-        //µÚ11ĞĞ
-        setControl(B_pi_e,0,11,1,1); //Ô²ÖÜÂÊ¦Ğ»ò×ÔÈ»³£Êıe
-        setControl(B_negation,1,11,1,1); //È¡·´
-        setControl(B_0,2,11,1,1); //Êı×Ö0
-        setControl(B_point,3,11,1,1); //Ğ¡Êıµã
-        setControl(B_equal,4,11,1,1); //µÈºÅ
+        setControl(B_Exp,4,5,1,1); //ç§‘å­¦è®¡æ•°æ³•æŒ‡æ•°æ˜¾ç¤º
+        //ç¬¬6è¡Œ
+        setControl(B_sqrt,0,6,1,1); //å¹³æ–¹æ ¹
+        setControl(B_reciprocal,1,6,1,1); //å€’æ•°
+        setControl(B_Mod,2,6,1,1); //å–æ¨¡
+        setControl(B_CE,3,6,1,1); //æ¸…é™¤è¾“å…¥
+        setControl(B_backspace,4,6,1,1); //é€€æ ¼åˆ é™¤ä¸€ä½æŒ‰é’®
+        //ç¬¬7è¡Œ
+        setControl(B_square,0,7,1,1); //å¹³æ–¹
+        setControl(B_leftBracket,1,7,1,1); //å·¦æ‹¬å·
+        setControl(B_rightBracket,2,7,1,1); //å³æ‹¬å·
+        setControl(B_factorial,3,7,1,1); //é˜¶ä¹˜
+        setControl(B_div,4,7,1,1); //é™¤å·
+        //ç¬¬8è¡Œ
+        setControl(B_pow,0,8,1,1); //xçš„næ¬¡æ–¹
+        setControl(B_7,1,8,1,1); //æ•°å­—7
+        setControl(B_8,2,8,1,1); //æ•°å­—8
+        setControl(B_9,3,8,1,1); //æ•°å­—9
+        setControl(B_mul,4,8,1,1); //ä¹˜å·
+        //ç¬¬9è¡Œ
+        setControl(B_log,0,9,1,1); //ä»¥10ä¸ºåº•çš„å¯¹æ•°
+        setControl(B_4,1,9,1,1); //æ•°å­—4
+        setControl(B_5,2,9,1,1); //æ•°å­—5
+        setControl(B_6,3,9,1,1); //æ•°å­—6
+        setControl(B_dec,4,9,1,1); //å‡å·
+        //ç¬¬10è¡Œ
+        setControl(B_ln,0,10,1,1); //ä»¥eä¸ºåº•çš„å¯¹æ•°
+        setControl(B_1,1,10,1,1); //æ•°å­—1
+        setControl(B_2,2,10,1,1); //æ•°å­—2
+        setControl(B_3,3,10,1,1); //æ•°å­—3
+        setControl(B_add,4,10,1,1); //åŠ å·
+        //ç¬¬11è¡Œ
+        setControl(B_pi_e,0,11,1,1); //åœ†å‘¨ç‡Ï€å’Œè‡ªç„¶å¸¸æ•°e
+        setControl(B_negation,1,11,1,1); //å–å
+        setControl(B_0,2,11,1,1); //æ•°å­—0
+        setControl(B_point,3,11,1,1); //å°æ•°ç‚¹
+        setControl(B_equal,4,11,1,1); //ç­‰å·
 
-        //ÎÄ±¾½Ï³¤µÄ°´Å¥ÏÔÊ¾¾àÀëÉèÎª0
+        //æ–‡æœ¬è¶…å‡ºæŒ‰é’®æ˜¾ç¤ºèŒƒå›´è®¾ä¸º0
         B_sin.setMargin(new Insets(0, 0, 0, 0));
         B_cos.setMargin(new Insets(0, 0, 0, 0));
         B_tan.setMargin(new Insets(0, 0, 0, 0));
@@ -181,47 +188,47 @@ class CalculatorHMI extends JFrame{
         B_negation.setMargin(new Insets(0, 0, 0, 0));
         B_DegRad.setMargin(new Insets(0, 0, 0, 0));
 
-        //»ù±¾¹¦ÄÜ
-        B_0.addActionListener(new MyActionListener()); //Êı×Ö0
-        B_1.addActionListener(new MyActionListener()); //Êı×Ö1
-        B_2.addActionListener(new MyActionListener()); //Êı×Ö2
-        B_3.addActionListener(new MyActionListener()); //Êı×Ö3
-        B_4.addActionListener(new MyActionListener()); //Êı×Ö4
-        B_5.addActionListener(new MyActionListener()); //Êı×Ö5
-        B_6.addActionListener(new MyActionListener()); //Êı×Ö6
-        B_7.addActionListener(new MyActionListener()); //Êı×Ö7
-        B_8.addActionListener(new MyActionListener()); //Êı×Ö8
-        B_9.addActionListener(new MyActionListener()); //Êı×Ö9
-        B_point.addActionListener(new MyActionListener()); //Ğ¡Êıµã
-        B_add.addActionListener(new MyActionListener()); //¼ÓºÅ
-        B_dec.addActionListener(new MyActionListener()); //¼õºÅ
-        B_mul.addActionListener(new MyActionListener()); //³ËºÅ
-        B_div.addActionListener(new MyActionListener()); //³ıºÅ
-        B_leftBracket.addActionListener(new MyActionListener()); //×óÀ¨ºÅ
-        B_rightBracket.addActionListener(new MyActionListener()); //ÓÒÀ¨ºÅ
-        B_equal.addActionListener(new MyActionListener()); //µÈºÅ
-        //À©Õ¹¹¦ÄÜ
-        B_pi_e.addActionListener(new MyActionListener()); //Ô²ÖÜÂÊ¦Ğ»ò×ÔÈ»³£Êıe
-        B_CE.addActionListener(new MyActionListener()); //Çå³ıÊäÈëÊä³ö
-        B_backspace.addActionListener(new MyActionListener()); //ÍË¸ñ
-        B_factorial.addActionListener(new MyActionListener()); //½×³Ë
-        B_square.addActionListener(new MyActionListener()); //Æ½·½
-        B_reciprocal.addActionListener(new MyActionListener()); //µ¹Êı
-        B_Exp.addActionListener(new MyActionListener()); //Ö¸Êıº¯Êı
-        B_Mod.addActionListener(new MyActionListener()); //È¡Óà
-        B_sqrt.addActionListener(new MyActionListener()); //¿ª¸ùºÅ
-        B_pow.addActionListener(new MyActionListener()); //xµÄn´Î·½
-        B_log.addActionListener(new MyActionListener()); //ÒÔ10Îªµ×µÄ¶ÔÊı
-        B_ln.addActionListener(new MyActionListener()); //ÒÔeÎªµ×µÄ¶ÔÊı
-        B_negation.addActionListener(new MyActionListener()); //·ûºÅÈ¡·´
-        B_sin.addActionListener(new MyActionListener()); //ÕıÏÒº¯Êı
-        B_cos.addActionListener(new MyActionListener()); //ÓàÏÒº¯Êı
-        B_tan.addActionListener(new MyActionListener()); //ÕıÇĞº¯Êı
-        //ÆäËû¹¦ÄÜ
-        B_secondFunction.addActionListener(new MyActionListener()); //°´¼üµÚ¶ş¹¦ÄÜ
-        B_interface.addActionListener(new MyActionListener()); //½çÃæÇĞ»»
-        B_DegRad.addActionListener(new MyActionListener()); //»¡¶È½Ç¶ÈÇĞ»»
-        //Ã»ÓÃµ½µÄ°´Å¥ÏÈÊ§ÄÜ£¬ÉèÖÃ°´Å¥²»¿Éµã»÷
+        //æ·»åŠ ç›‘å¬å™¨
+        B_0.addActionListener(new MyActionListener()); //æ•°å­—0
+        B_1.addActionListener(new MyActionListener()); //æ•°å­—1
+        B_2.addActionListener(new MyActionListener()); //æ•°å­—2
+        B_3.addActionListener(new MyActionListener()); //æ•°å­—3
+        B_4.addActionListener(new MyActionListener()); //æ•°å­—4
+        B_5.addActionListener(new MyActionListener()); //æ•°å­—5
+        B_6.addActionListener(new MyActionListener()); //æ•°å­—6
+        B_7.addActionListener(new MyActionListener()); //æ•°å­—7
+        B_8.addActionListener(new MyActionListener()); //æ•°å­—8
+        B_9.addActionListener(new MyActionListener()); //æ•°å­—9
+        B_point.addActionListener(new MyActionListener()); //å°æ•°ç‚¹
+        B_add.addActionListener(new MyActionListener()); //åŠ å·
+        B_dec.addActionListener(new MyActionListener()); //å‡å·
+        B_mul.addActionListener(new MyActionListener()); //ä¹˜å·
+        B_div.addActionListener(new MyActionListener()); //é™¤å·
+        B_leftBracket.addActionListener(new MyActionListener()); //å·¦æ‹¬å·
+        B_rightBracket.addActionListener(new MyActionListener()); //å³æ‹¬å·
+        B_equal.addActionListener(new MyActionListener()); //ç­‰å·
+        //æ‰©å±•åŠŸèƒ½
+        B_pi_e.addActionListener(new MyActionListener()); //åœ†å‘¨ç‡Ï€å’Œè‡ªç„¶å¸¸æ•°e
+        B_CE.addActionListener(new MyActionListener()); //æ¸…é™¤å½“å‰è¾“å…¥
+        B_backspace.addActionListener(new MyActionListener()); //é€€æ ¼
+        B_factorial.addActionListener(new MyActionListener()); //é˜¶ä¹˜
+        B_square.addActionListener(new MyActionListener()); //å¹³æ–¹
+        B_reciprocal.addActionListener(new MyActionListener()); //å€’æ•°
+        B_Exp.addActionListener(new MyActionListener()); //æŒ‡æ•°è¡¨ç¤º
+        B_Mod.addActionListener(new MyActionListener()); //å–æ¨¡
+        B_sqrt.addActionListener(new MyActionListener()); //å¹³æ–¹æ ¹
+        B_pow.addActionListener(new MyActionListener()); //xçš„næ¬¡æ–¹
+        B_log.addActionListener(new MyActionListener()); //ä»¥10ä¸ºåº•çš„å¯¹æ•°
+        B_ln.addActionListener(new MyActionListener()); //ä»¥eä¸ºåº•çš„å¯¹æ•°
+        B_negation.addActionListener(new MyActionListener()); //æ­£è´Ÿå–å
+        B_sin.addActionListener(new MyActionListener()); //æ­£å¼¦å‡½æ•°
+        B_cos.addActionListener(new MyActionListener()); //ä½™å¼¦å‡½æ•°
+        B_tan.addActionListener(new MyActionListener()); //æ­£åˆ‡å‡½æ•°
+        //åŠŸèƒ½åˆ‡æ¢
+        B_secondFunction.addActionListener(new MyActionListener()); //åˆ‡æ¢ç¬¬äºŒåŠŸèƒ½
+        B_interface.addActionListener(new MyActionListener()); //ç•Œé¢åˆ‡æ¢
+        B_DegRad.addActionListener(new MyActionListener()); //åˆ‡æ¢è§’åº¦å¼§åº¦
+        //æ²¡ç”¨çš„æŒ‰é’®å…ˆå¤±æ•ˆï¼Œé¿å…æŒ‰é’®è¢«è¯¯ç‚¹
         B_interface.setEnabled(false);
         B_F_E.setEnabled(false);
         B_MC.setEnabled(false);
@@ -233,189 +240,193 @@ class CalculatorHMI extends JFrame{
         B_Exp.setEnabled(false);
         B_negation.setEnabled(false);
 
-        this.setVisible(true); //´°Ìå¿É¼û
+        this.setVisible(true); //è®¾ç½®å¯è§
     }
 
-    class MyActionListener implements ActionListener{ //ÊµÏÖ¶¯×÷Listener½Ó¿Ú¡£ÊµÏÖÀïÃæµÄactionPerformed·½·¨
+    class MyActionListener implements ActionListener{ //å®ç°åŠ¨ä½œListeneræ¥å£ï¼Œå®ç°æ–¹æ³•actionPerformedæ–¹æ³•
         public void actionPerformed(ActionEvent e){
             String str = e.getActionCommand();
 
             switch(str){
                 case "0":case "1":case "2":case "3":case "4":case "5":
                 case "6":case "7":case "8":case "9":case ".":case "+":
-                case "-":case "*":case "/":case "(":case ")":
-                    S_input+=str;
-                    break; //³£ÓÃÊı×Ö¼°ÔËËã·û£¬Ö±½ÓÏÔÊ¾£¬¿ÉÒÔÔÚ»ìºÏÔËËãÖĞÊ¹ÓÃ
+                case "-":case "Ã—":case "Ã·":case "(":case ")":
+                    // å°†æ˜¾ç¤ºç¬¦å·è½¬æ¢ä¸ºè®¡ç®—ç¬¦å·
+                    String calcStr = str;
+                    if (str.equals("Ã—")) calcStr = "*";
+                    if (str.equals("Ã·")) calcStr = "/";
+                    S_input+=calcStr;
+                    break; //è¾“å…¥æ•°å­—å’Œè¿ç®—ç¬¦ç›´æ¥æ˜¾ç¤ºï¼Œç”¨äºåç»­æ··åˆè¿ç®—ä½¿ç”¨
 
-                case "=": //¼ÆËã½á¹û
+                case "=": //è®¡ç®—ç»“æœ
                     S_output = eq.getMixedOperationRes(S_input);
-                    calculateFlag = true; //¸Ã½á¹û¿ÉÒÔÓÃÓÚÏÂ´Î¼ÆËã
+                    calculateFlag = true; //è¯¥ç»“æœç”¨äºåç»­è®¡ç®—
                     break;
 
-                case "CE": //Çå¿ÕÊäÈëÊä³ö
-                    S_input = ""; //ÊäÈëÇå¿Õ
-                    S_output = BigDecimal.ZERO; //Êä³öÏÔÊ¾"0"
+                case "CE": //æ¸…é™¤å½“å‰è¾“å…¥
+                    S_input = ""; //æ¸…ç©ºè¾“å…¥
+                    S_output = BigDecimal.ZERO; //ç»“æœæ˜¾ç¤º"0"
                     break;
 
-                case "¡û": //ÍË¸ñ£¬Çå³ıÒ»Î»ÊäÈë
+                case "â†": //é€€æ ¼åˆ é™¤ä¸€ä½æŒ‰é’®
                     if(!S_input.isEmpty()){
                         S_input = S_input.substring(0,S_input.length()-1);
                     }
                     break;
 
-                case "Mod": //È¡Óà£¬ÔËËã·û·ûºÅÎª"%"£¬°´¼üÏÔÊ¾Îª"mod"£¬¿ÉÒÔÔÚ»ìºÏÔËËãÖĞÊ¹ÓÃ
+                case "Mod": //å–æ¨¡ï¼Œåœ¨æ··åˆè¿ç®—ä¸­ä¸º"%"ï¼ŒæŒ‰é’®æ˜¾ç¤ºä¸º"mod"ï¼Œç”¨äºåç»­æ··åˆè¿ç®—ä½¿ç”¨
                     S_input += "%";
                     break;
 
-                // case "Exp": //Ö¸Êıº¯Êı£¬¹¦ÄÜÔİÊ±²»Çå³ş
-                //     S_output = "Updating..."; //...................................................................................
+                // case "Exp": //æŒ‡æ•°è¡¨ç¤ºï¼Œé¢„ç•™åŠŸèƒ½
+                //     S_output = "Updating...";
                 //     break;
 
-                case "n!": //½×³Ë£¬µ¥¶À¼ÆËã£¬Ö±½Ó³ö½á¹û
+                case "n!": //é˜¶ä¹˜ï¼Œç›´æ¥è®¡ç®—ï¼Œç›´æ¥è¾“å‡º
                     S_output = eq.bdm.fac(Integer.valueOf(S_input));
-                    calculateFlag = true; //¸Ã½á¹û¿ÉÒÔÓÃÓÚÏÂ´Î¼ÆËã
+                    calculateFlag = true; //è¯¥ç»“æœç”¨äºåç»­è®¡ç®—
                     break;
 
-                case "1/x": //µ¹Êı£¬Ö±½Ó³ö½á¹û
+                case "1/x": //å€’æ•°ï¼Œç›´æ¥è¾“å‡º
                     S_output = BigDecimal.ONE.divide(new BigDecimal(S_input),eq.bdm.getAccuracy(),BigDecimal.ROUND_HALF_EVEN);
-                    calculateFlag = true; //¸Ã½á¹û¿ÉÒÔÓÃÓÚÏÂ´Î¼ÆËã
+                    calculateFlag = true; //è¯¥ç»“æœç”¨äºåç»­è®¡ç®—
                     break;
 
-                // case "+/-": //·ûºÅÈ¡·´
-                //     S_output = "Updating..."; //...................................................................................
+                // case "+/-": //æ­£è´Ÿå–å
+                //     S_output = "Updating...";
                 //     break;
 
                 case "Deg":
-                    B_DegRad.setText("Rad"); //Ê¹ÓÃ»¡¶È½øĞĞÈı½Çº¯Êı¼ÆËã
-                    DegRadFlag = false; //Èı½Çº¯Êı¼ÆËãµÄµ¥Î»Îª»¡¶È
+                    B_DegRad.setText("Rad"); //ä½¿ç”¨å¼§åº¦è¿›è¡Œä¸‰è§’å‡½æ•°è®¡ç®—
+                    DegRadFlag = false; //ä¸‰è§’å‡½æ•°è®¡ç®—çš„å•ä½ä¸ºå¼§åº¦
                     break;
 
                 case "Rad":
-                    B_DegRad.setText("Deg"); //Ê¹ÓÃ½Ç¶È½øĞĞÈı½Çº¯Êı¼ÆËã
-                    DegRadFlag = true; //Èı½Çº¯Êı¼ÆËãµÄµ¥Î»Îª½Ç¶È
+                    B_DegRad.setText("Deg"); //ä½¿ç”¨è§’åº¦è¿›è¡Œä¸‰è§’å‡½æ•°è®¡ç®—
+                    DegRadFlag = true; //ä¸‰è§’å‡½æ•°è®¡ç®—çš„å•ä½ä¸ºè§’åº¦
                     break;
 
-                // case "F-E": //ÆÕÍ¨ÊıÖµÓë¿ÆÑ§¼ÆÊı·¨×ª»»
-                //     S_output = "Updating..."; //........................................................................................
+                // case "F-E": //æ™®é€šæ•°å€¼ä¸ç§‘å­¦è®¡æ•°æ³•è½¬æ¢
+                //     S_output = "Updating...";
                 //     break;
 
-                //ÒÔÏÂÎª¶à¹¦ÄÜ°´¼ü
-                case "2nd": //ÇĞ»»²¿·Ö°´¼üµÚ¶ş¹¦ÄÜ
-                    // B_secondFunction.setBackground(Color.white); //ÉèÖÃ±³¾°ÑÕÉ«
+                //ä»¥ä¸‹ä¸ºå¤šåŠŸèƒ½æŒ‰é’®
+                case "2nd": //åˆ‡æ¢åˆ°ç¬¬äºŒåŠŸèƒ½
+                    // B_secondFunction.setBackground(Color.white); //è®¾ç½®èƒŒæ™¯é¢œè‰²
                     if(_2ndFlag){
-                        B_sin.setText("sin"); //ÕıÏÒ
-                        B_cos.setText("cos"); //ÓàÏÒ
-                        B_tan.setText("tan"); //ÕıÇĞ
-                        B_sqrt.setText("2¡Ìx"); //2´Î¸ùÏÂx
-                        B_square.setText("x^2"); //xµÄÆ½·½
-                        B_pow.setText("x^n"); //xµÄn´Î·½
-                        B_log.setText("log"); //ÒÔ10Îªµ×xµÄ¶ÔÊı
-                        B_ln.setText("ln"); //ÒÔeÎªµ×xµÄ¶ÔÊı
-                        B_pi_e.setText("¦Ğ"); //Ô²ÖÜÂÊ¦Ğ
+                        B_sin.setText("sin"); //æ­£å¼¦
+                        B_cos.setText("cos"); //ä½™å¼¦
+                        B_tan.setText("tan"); //æ­£åˆ‡
+                        B_sqrt.setText("2âˆšx"); //2æ¬¡æ ¹å·x
+                        B_square.setText("x^2"); //xçš„å¹³æ–¹
+                        B_pow.setText("x^n"); //xçš„næ¬¡æ–¹
+                        B_log.setText("log"); //ä»¥10ä¸ºåº•xçš„å¯¹æ•°
+                        B_ln.setText("ln"); //ä»¥eä¸ºåº•xçš„å¯¹æ•°
+                        B_pi_e.setText("Ï€"); //åœ†å‘¨ç‡Ï€
                         _2ndFlag = false;
                     }
                     else{
-                        B_sin.setText("asin"); //·´ÕıÏÒ
-                        B_cos.setText("acos"); //·´ÓàÏÒ
-                        B_tan.setText("atan"); //·´ÕıÇĞ
-                        B_sqrt.setText("3¡Ìx"); //3´Î¸ùÏÂx
-                        B_square.setText("x^3"); //xµÄÁ¢·½
-                        B_pow.setText("n¡Ìx"); //n´Î¸ùÏÂx
-                        B_log.setText("ylogx"); //ÒÔxÎªµ×yµÄ¶ÔÊı
-                        B_ln.setText("e^x"); //eµÄx´Î·½
-                        B_pi_e.setText("e"); //×ÔÈ»³£Êıe
+                        B_sin.setText("asin"); //åæ­£å¼¦
+                        B_cos.setText("acos"); //åä½™å¼¦
+                        B_tan.setText("atan"); //åæ­£åˆ‡
+                        B_sqrt.setText("3âˆšx"); //3æ¬¡æ ¹å·x
+                        B_square.setText("x^3"); //xçš„ç«‹æ–¹
+                        B_pow.setText("nâˆšx"); //næ¬¡æ ¹å·x
+                        B_log.setText("ylogx"); //ä»¥xä¸ºåº•yçš„å¯¹æ•°
+                        B_ln.setText("e^x"); //eçš„xæ¬¡æ–¹
+                        B_pi_e.setText("e"); //è‡ªç„¶å¸¸æ•°e
                         _2ndFlag = true;
                     }
                     break;
 
-                case "sin": //ÕıÏÒº¯Êı£¬Ö±½Ó³ö½á¹û
+                case "sin": //æ­£å¼¦å‡½æ•°ï¼Œç›´æ¥è¾“å‡º
                     S_output = eq.bdm.sin(DegRadFlag ? eq.bdm.toRadians(new BigDecimal(S_input)) : new BigDecimal(S_input));
-                    calculateFlag = true; //¸Ã½á¹û¿ÉÒÔÓÃÓÚÏÂ´Î¼ÆËã
+                    calculateFlag = true; //è¯¥ç»“æœç”¨äºåç»­è®¡ç®—
                     break;
 
-                case "cos": //ÓàÏÒº¯Êı£¬Ö±½Ó³ö½á¹û
+                case "cos": //ä½™å¼¦å‡½æ•°ï¼Œç›´æ¥è¾“å‡º
                     S_output = eq.bdm.cos(DegRadFlag ? eq.bdm.toRadians(new BigDecimal(S_input)) : new BigDecimal(S_input));
-                    calculateFlag = true; //¸Ã½á¹û¿ÉÒÔÓÃÓÚÏÂ´Î¼ÆËã
+                    calculateFlag = true; //è¯¥ç»“æœç”¨äºåç»­è®¡ç®—
                     break;
 
-                case "tan": //ÕıÇĞº¯Êı£¬Ö±½Ó³ö½á¹û
+                case "tan": //æ­£åˆ‡å‡½æ•°ï¼Œç›´æ¥è¾“å‡º
                     S_output = eq.bdm.tan(DegRadFlag ? eq.bdm.toRadians(new BigDecimal(S_input)) : new BigDecimal(S_input));
-                    calculateFlag = true; //¸Ã½á¹û¿ÉÒÔÓÃÓÚÏÂ´Î¼ÆËã
+                    calculateFlag = true; //è¯¥ç»“æœç”¨äºåç»­è®¡ç®—
                     break;
 
-                case "asin": //·´ÕıÏÒº¯Êı£¬Ö±½Ó³ö½á¹û
+                case "asin": //åæ­£å¼¦å‡½æ•°ï¼Œç›´æ¥è¾“å‡º
                     S_output = DegRadFlag ? eq.bdm.toDegrees(eq.bdm.asin(new BigDecimal(S_input))) : eq.bdm.asin(new BigDecimal(S_input));
-                    calculateFlag = true; //¸Ã½á¹û¿ÉÒÔÓÃÓÚÏÂ´Î¼ÆËã
+                    calculateFlag = true; //è¯¥ç»“æœç”¨äºåç»­è®¡ç®—
                     break;
 
-                case "acos": //·´ÓàÏÒº¯Êı£¬Ö±½Ó³ö½á¹û
+                case "acos": //åä½™å¼¦å‡½æ•°ï¼Œç›´æ¥è¾“å‡º
                     S_output = DegRadFlag ? eq.bdm.toDegrees(eq.bdm.acos(new BigDecimal(S_input))) : eq.bdm.acos(new BigDecimal(S_input));
-                    calculateFlag = true; //¸Ã½á¹û¿ÉÒÔÓÃÓÚÏÂ´Î¼ÆËã
+                    calculateFlag = true; //è¯¥ç»“æœç”¨äºåç»­è®¡ç®—
                     break;
 
-                case "atan": //·´ÕıÇĞº¯Êı£¬Ö±½Ó³ö½á¹û
+                case "atan": //åæ­£åˆ‡å‡½æ•°ï¼Œç›´æ¥è¾“å‡º
                     S_output = DegRadFlag ? eq.bdm.toDegrees(eq.bdm.atan(new BigDecimal(S_input))) : eq.bdm.atan(new BigDecimal(S_input));
-                    calculateFlag = true; //¸Ã½á¹û¿ÉÒÔÓÃÓÚÏÂ´Î¼ÆËã
+                    calculateFlag = true; //è¯¥ç»“æœç”¨äºåç»­è®¡ç®—
                     break;
 
-                case "2¡Ìx": //2´Î¸ùÏÂx£¬Ö±½Ó³ö½á¹û
+                case "2âˆšx": //2æ¬¡æ ¹å·xï¼Œç›´æ¥è¾“å‡º
                     S_output = eq.bdm.pow(new BigDecimal(S_input),new BigDecimal("0.5"));
-                    calculateFlag = true; //¸Ã½á¹û¿ÉÒÔÓÃÓÚÏÂ´Î¼ÆËã
+                    calculateFlag = true; //è¯¥ç»“æœç”¨äºåç»­è®¡ç®—
                     break;
 
-                case "3¡Ìx": //3´Î¸ùÏÂx£¬Ö±½Ó³ö½á¹û
+                case "3âˆšx": //3æ¬¡æ ¹å·xï¼Œç›´æ¥è¾“å‡º
                     S_output = eq.bdm.pow(new BigDecimal(S_input),BigDecimal.ONE.divide(new BigDecimal("3"),eq.bdm.getAccuracy(),BigDecimal.ROUND_HALF_EVEN));
                     calculateFlag = true;
                     break;
 
-                case "x^2": //xµÄÆ½·½£¬Ö±½Ó¼ÆËã½á¹û
+                case "x^2": //xçš„å¹³æ–¹ï¼Œç›´æ¥è®¡ç®—
                     S_output = eq.bdm.pow(new BigDecimal(S_input),new BigDecimal("2"));
-                    calculateFlag = true; //¸Ã½á¹û¿ÉÒÔÓÃÓÚÏÂ´Î¼ÆËã
+                    calculateFlag = true; //è¯¥ç»“æœç”¨äºåç»­è®¡ç®—
                     break;
 
-                case "x^3": //xµÄÁ¢·½£¬Ö±½Ó¼ÆËã½á¹û
+                case "x^3": //xçš„ç«‹æ–¹ï¼Œç›´æ¥è®¡ç®—
                     S_output = eq.bdm.pow(new BigDecimal(S_input),new BigDecimal("3"));
-                    calculateFlag = true; //¸Ã½á¹û¿ÉÒÔÓÃÓÚÏÂ´Î¼ÆËã
+                    calculateFlag = true; //è¯¥ç»“æœç”¨äºåç»­è®¡ç®—
                     break;
 
-                case "x^n": //xµÄn´Î·½£¬ĞèÒªµã»÷¡°=¡±³ö½á¹û£¬¿ÉÒÔÔÚ»ìºÏÔËËãÖĞÊ¹ÓÃ
-                    S_input += "^"; //Èç¹ûÖ¸ÊıÎªÕûÊı£¬Ê¹ÓÃBigDecimal£¬Èç¹ûÖ¸ÊıÎªĞ¡Êı£¬Ê¹ÓÃMath.powº¯Êı
+                case "x^n": //xçš„næ¬¡æ–¹ï¼Œéœ€è¦ç‚¹å‡»=åè®¡ç®—ï¼Œç”¨äºåç»­æ··åˆè¿ç®—ä½¿ç”¨
+                    S_input += "^"; //å¦‚æœæŒ‡æ•°ä¸ºæ•´æ•°ï¼Œä½¿ç”¨BigDecimalï¼›å¦‚æœæŒ‡æ•°ä¸ºå°æ•°ï¼Œä½¿ç”¨Math.powæ–¹æ³•
                     break;
 
-                case "n¡Ìx": //n´Î¸ùÏÂx£¬ĞèÒªµã»÷¡°=¡±³ö½á¹û£¬¿ÉÒÔÔÚ»ìºÏÔËËãÖĞÊ¹ÓÃ
-                    S_input += "¡Ì"; //Ê¹ÓÃMath.powº¯Êı
+                case "nâˆšx": //næ¬¡æ ¹å·xï¼Œéœ€è¦ç‚¹å‡»=åè®¡ç®—ï¼Œç”¨äºåç»­æ··åˆè¿ç®—ä½¿ç”¨
+                    S_input += "âˆš"; //ä½¿ç”¨Math.powæ–¹æ³•
                     break;
 
-                case "log": //ÒÔ10Îªµ×µÄ¶ÔÊı£¬Ö±½Ó³ö½á¹û
+                case "log": //ä»¥10ä¸ºåº•çš„å¯¹æ•°ï¼Œç›´æ¥è¾“å‡º
                     S_output = eq.bdm.log(BigDecimal.TEN,new BigDecimal(S_input));
-                    calculateFlag = true; //¸Ã½á¹û¿ÉÒÔÓÃÓÚÏÂ´Î¼ÆËã
+                    calculateFlag = true; //è¯¥ç»“æœç”¨äºåç»­è®¡ç®—
                     break;
 
-                case "ylogx": //ÒÔxÎªµ×yµÄ¶ÔÊı£¬ĞèÒªµã»÷¡°=¡±³ö½á¹û£¬¿ÉÓÃÓÚ»ìºÏÔËËã
+                case "ylogx": //ä»¥xä¸ºåº•yçš„å¯¹æ•°ï¼Œéœ€è¦ç‚¹å‡»=åè®¡ç®—ï¼Œç”¨äºåç»­æ··åˆè¿ç®—
                     S_input += "log";
                     break;
 
-                case "ln": //ÒÔeÎªµ×µÄ¶ÔÊı£¬Ö±½Ó³ö½á¹û
+                case "ln": //ä»¥eä¸ºåº•çš„å¯¹æ•°ï¼Œç›´æ¥è¾“å‡º
                     S_output = eq.bdm.log(new BigDecimal(S_input));
-                    calculateFlag = true; //¸Ã½á¹û¿ÉÒÔÓÃÓÚÏÂ´Î¼ÆËã
+                    calculateFlag = true; //è¯¥ç»“æœç”¨äºåç»­è®¡ç®—
                     break;
 
-                case "e^x": //eµÄx´Î·½£¬Ö±½Ó³ö½á¹û
+                case "e^x": //eçš„xæ¬¡æ–¹ï¼Œç›´æ¥è¾“å‡º
                     // S_output = new BigDecimal(String.valueOf(Math.exp(Double.valueOf(S_input))));
                     S_output = eq.bdm.pow(eq.bdm.getE(),new BigDecimal(S_input));
-                    calculateFlag = true; //¸Ã½á¹û¿ÉÒÔÓÃÓÚÏÂ´Î¼ÆËã
+                    calculateFlag = true; //è¯¥ç»“æœç”¨äºåç»­è®¡ç®—
                     break;
 
-                case "¦Ğ": //Ô²ÖÜÂÊ£¬Ö±½ÓÔÚÊäÈë¿òÏÔÊ¾¦ĞµÄÖµ
+                case "Ï€": //åœ†å‘¨ç‡ï¼Œç›´æ¥è¾“å‡ºåˆ°ç»“æœæ˜¾ç¤ºä¸­
                     // S_input = eq.bdm.getPI().toString();
                     S_output = eq.bdm.getPI();
-                    calculateFlag = true; //¸Ã½á¹û¿ÉÒÔÓÃÓÚÏÂ´Î¼ÆËã
+                    calculateFlag = true; //è¯¥ç»“æœç”¨äºåç»­è®¡ç®—
                     break;
 
-                case "e": //×ÔÈ»³£Êıe£¬Ö±½ÓÔÚÊäÈë¿òÏÔÊ¾eµÄÖµ
+                case "e": //è‡ªç„¶å¸¸æ•°eï¼Œç›´æ¥è¾“å‡ºåˆ°ç»“æœæ˜¾ç¤ºeçš„å€¼
                     // S_input = eq.bdm.getE().toString();
                     S_output = eq.bdm.getE();
-                    calculateFlag = true; //¸Ã½á¹û¿ÉÒÔÓÃÓÚÏÂ´Î¼ÆËã
+                    calculateFlag = true; //è¯¥ç»“æœç”¨äºåç»­è®¡ç®—
                     break;
 
                 default:break;
@@ -423,14 +434,14 @@ class CalculatorHMI extends JFrame{
             T_Eq.setText(S_input);
             T_Res.setText(df.format(S_output).toString());
 
-            if(calculateFlag){ //ÉÏÒ»²½½øĞĞÁË¼ÆËã£¬°Ñ¼ÆËã½á¹û¸³¸øS_input½øĞĞÁ¬ĞøÔËËã
+            if(calculateFlag){ //å¦‚æœä¸Šä¸€æ¬¡è¿›è¡Œäº†è®¡ç®—ï¼ŒæŠŠè®¡ç®—ç»“æœæ”¾å…¥S_inputä¸­ï¼Œç”¨äºåç»­è®¡ç®—
                 S_input = S_output.toString();
                 calculateFlag = false;
             }
         }
     }
 
-    private void setControl(JComponent e, int x, int y, int width, int height){ //ÉèÖÃ¿Ø¼şÎ»ÖÃ¼°´óĞ¡
+    private void setControl(JComponent e, int x, int y, int width, int height){ //è®¾ç½®æ§ä»¶ä½ç½®åŠå¤§å°
         gridBagConstraints.gridx = x;
         gridBagConstraints.gridy = y;
         gridBagConstraints.gridwidth = width;
