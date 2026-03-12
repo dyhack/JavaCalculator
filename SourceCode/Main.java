@@ -1,8 +1,8 @@
 public class Main{
     public static void main(String[] args){
-        CalculatorHMI t = new CalculatorHMI(); //´´½¨´°¿Ú¶ÔÏó
+        CalculatorHMI t = new CalculatorHMI(); //åˆ›å»ºçª—å£å¯¹è±¡
 
-        //(3+2)^2+108/5-10log2+3¡Ì64
+        //(3+2)^2+108/5-10log2+3âˆš64
         // System.out.println("The end");
     }
 }
